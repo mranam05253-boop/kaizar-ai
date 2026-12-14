@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaizar AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#0b1020;color:#fff}
+header{padding:14px;text-align:center;background:#141b36}h1{margin:0;font-size:24px}
+#chat{height:calc(100vh - 150px);overflow:auto;padding:14px}
+.msg{max-width:85%;padding:10px 13px;border-radius:16px;margin:8px 0;white-space:pre-wrap;line-height:1.5}
+.me{background:#2563eb;margin-left:auto}.ai{background:#1e293b}
+.msg img{max-width:100%;border-radius:12px}
+.bar{display:flex;gap:8px;padding:10px;background:#141b36}
+input{flex:1;padding:12px;border-radius:12px;border:0;font-size:16px}
+button{padding:12px 14px;border:0;border-radius:12px;background:#f59e0b;font-weight:bold}
+#send{background:#22c55e}
+</style></head><body>
+<header><h1>🤖 Kaizar AI</h1><small>বাংলা + English • Chat + Image • Free</small></header>
+<div id="chat"><div class="msg ai">আসসালামু আলাইকুম ভাই! আমি Kaizar AI। প্রশ্ন লেখো, বা ছবি বানাতে 🖼️ বাটন চাপ দাও।</div></div>
+<div class="bar">
+<button id="imgBtn" title="Image">🖼️</button><button id="poolBtn">⛏️ Pool</button><button id="testBtn">🧪 Test</button><button id="tradeBtn">📊 Trade</button>
+<input id="inp" placeholder="এখানে লেখো...">
+<button id="send">পাঠাও</button>
+</div>
+<script>
+const SERVER="https://kaizar-ai-server.onrender.com";
+const chat=document.getElementById('chat'),inp=document.getElementById('inp');
+let history=[],imageMode=false;
+function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+document.getElementById('imgBtn').onclick=()=>{imageMode=!imageMode;inp.placeholder=imageMode?'কিসের ছবি বানাবো?':'এখানে লেখো...';add(imageMode?'🖼️ Image mode: কিসের ছবি চাও লেখো':'💬 Chat mode','ai');};
+async function go(){
+ const text=inp.value.trim();if(!text)return;inp.value='';add(text,'me');
+ const wait=add(imageMode?'ছবি বানাচ্ছি ভাই, একটু অপেক্ষা...':'ভাবছি ভাই...','ai');
+ try{
+  if(imageMode){
+   const r=await fetch(SERVER+'/api/image?prompt='+encodeURIComponent(text));
+   const d=await r.json();
+   if(d.ok&&d.imageUrl){wait.textContent='হয়ে গেছে ভাই! 🎨';const im=document.createElement('img');im.src=d.imageUrl;wait.appendChild(document.createElement('br'));wait.appendChild(im);}
+   else wait.textContent='ভাই, ছবি হয়নি। আবার চেষ্টা করো।';
+  }else{
+   const r=await fetch(SERVER+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history})});
+   const d=await r.json();
+   const reply=d.reply||d.error||'ভাই, উত্তর আসেনি। আবার চেষ্টা করো।';
+   wait.textContent=reply;
+   history.push({role:'user',content:text},{role:'assistant',content:reply});history=history.slice(-10);
+  }
+ }catch(e){wait.textContent='ভাই, সার্ভার ঘুম থেকে উঠছে। ১ মিনিট পর আবার পাঠাও।';}
+ chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('send').onclick=go;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+document.getElementById('poolBtn').onclick=async()=>{const w=add('Pool খবর আনছি ভাই...','ai');try{let wal=localStorage.getItem('kaizarWallet')||'';if(!wal){wal=prompt('Wallet address (0x...) — private key দেবে না')||'';if(wal)localStorage.setItem('kaizarWallet',wal);}const r=await fetch(SERVER+'/api/pool'+(wal?'?wallet='+encodeURIComponent(wal):''));const d=await r.json();let t='⛏️ My Free Pool\n\nদাম (USD):\n';for(const k in d.prices)t+=k+': $'+(d.prices[k]??'জানা নেই')+'\n';if(d.balances){t+='\n👛 Balance:\n';for(const k in d.balances)t+=k+': '+(d.balances[k]??'জানা নেই')+'\n';}t+='\n📱 ফোন: XMR (আয় প্রায় শূন্য, ফোন গরম হবে)\n🖥️ F2Pool: BTC+DOGE+LTC | AntPool: শুধু BTC\nফোনে চলবে না, PC / ASIC মেশিন লাগবে\n⚠️ '+d.warning;w.textContent=t;}catch(e){w.textContent='ভাই, pool খবর আসেনি। ১ মিনিট পর আবার চাপ দাও।';}};
+
+document.getElementById('testBtn').onclick=()=>{
+ const c=prompt('Pool Test Mode\n1 = F2Pool Test\n2 = AntPool Test\nনম্বর লেখো');
+ if(c==='1')add('🧪 F2Pool Test\n১. f2pool.com এ যাও\n২. Gmail দিয়ে অ্যাকাউন্ট খুলো\n৩. Dashboard দেখো\n৪. Worker বানাও: kaizar-test-01\n৫. মাইনিং 0 দেখাবে, এটাই স্বাভাবিক\n\n⚠️ টেস্টে কোনো টাকা লাগবে না। কেউ টাকা চাইলে দিবা না। Worker বানানো মানে মাইনিং করা না।','ai');
+ else if(c==='2')add('🧪 AntPool Test\n১. antpool.com এ যাও\n২. Gmail দিয়ে অ্যাকাউন্ট খুলো\n৩. Dashboard দেখো\n৪. Worker বানাও: kaizar-test-01\n৫. মাইনিং 0 দেখাবে, এটাই স্বাভাবিক\n\n⚠️ টেস্টে কোনো টাকা লাগবে না। কেউ টাকা চাইলে দিবা না। Worker বানানো মানে মাইনিং করা না।','ai');
+};
+
+document.getElementById('tradeBtn').onclick=()=>{
+ const bal=parseFloat(prompt('Demo balance কত $ ? (আসল টাকা নয়)','100'));
+ const risk=parseFloat(prompt('Risk কত % ? (1 বা 2)','1'));
+ if(!bal||!risk){add('ভাই, সংখ্যা দাও।','ai');return;}
+ const riskAmt=(bal*risk/100).toFixed(2);
+ add('📊 Trading শেখার tool (শুধু demo)\nBalance: $'+bal+'\nRisk: '+risk+'% = $'+riskAmt+' এর বেশি হারানো যাবে না\n\nPattern মনে রাখো: Channel, Rectangle, Triangle, Head & Shoulders, Double Top\n\n⚠️ এটা signal নয়। Pattern ভবিষ্যৎ বলে না। বেশিরভাগ trader টাকা হারায়। আসল টাকা লাগাবে না ভাই।','ai');
+};
+fetch(SERVER+'/health').catch(()=>{});
+</script></body></html>
