@@ -74,7 +74,7 @@ canvas#imgCanvas{width:100%;max-width:520px;height:auto;border-radius:16px;margi
 <main id="app">
   <section class="page active" data-page="dashboard">
     <h1 data-bn="স্বাগতম, ভাই! 🏗️" data-en="Welcome, bro! 🏗️">স্বাগতম, ভাই! 🏗️</h1>
-    <p class="muted" data-bn="এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Kaizar-এর মস্তিষ্কে chat চলবে।" data-en="Chat, image, movie, game, software, character, engineering and knowledge in one app. Without an API key, chat runs on the Kaizar brain.">এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Demo Mode চলবে।</p>
+    <p class="muted" data-bn="এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Kaizar-এর মস্তিষ্কে chat চলবে।" data-en="Chat, image, movie, game, software, character, engineering and knowledge in one app. Without an API key, chat runs on the Kaizar brain.">এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Kaizar-এর মস্তিষ্কে chat চলবে।</p>
     <div class="card">
       <label data-bn="কী বানাতে চাও?" data-en="What do you want to make?">কী বানাতে চাও?</label>
       <div class="row"><input id="quickPrompt" placeholder="আমাকে Godot-এ মোবাইল জয়স্টিকের কোড দাও"><button class="btn primary" id="quickGo" data-bn="শুরু করো" data-en="Start">শুরু করো</button></div>
@@ -101,17 +101,17 @@ canvas#imgCanvas{width:100%;max-width:520px;height:auto;border-radius:16px;margi
 
   <section class="page" data-page="image">
     <h1 data-bn="ইমেজ স্টুডিও" data-en="Image Studio">ইমেজ স্টুডিও</h1>
-    <p class="muted" data-bn="Demo Mode: canvas দিয়ে নমুনা ছবি বানায়, এটা AI মডেলের ছবি না। আসল AI ছবির জন্য পরে image provider লাগবে।" data-en="Demo Mode: sample artwork drawn with canvas, not from an AI image model. Real AI images need an image provider later.">Demo Mode: canvas দিয়ে নমুনা ছবি বানায়, এটা AI মডেলের ছবি না।</p>
+    <p class="muted">আসল AI ছবি বানায় Kaizar সার্ভার দিয়ে, free। একবারে ৪টা আলাদা ছবি আসবে, প্রতিবার নতুন। একটু সময় লাগতে পারে, অপেক্ষা করো।</p>
     <div class="card">
       <label data-bn="ছবির বর্ণনা" data-en="Image description">ছবির বর্ণনা</label>
       <input id="imgPrompt" value="নীল আর সোনালি বর্ম পরা যোদ্ধা, বড় জ্বলন্ত নীল তলোয়ার">
       <div class="row wrap">
         <select id="imgStyle"><option>Game Hero</option><option>Poster</option><option>Anime</option><option>3D Blocky</option><option>Movie</option></select>
         <select id="imgRatio"><option value="1">Square 1:1</option><option value="1.78">Wide 16:9</option><option value="0.56">Portrait 9:16</option></select>
-        <button class="btn primary" id="imgMake" data-bn="ছবি বানাও (Demo)" data-en="Make image (Demo)">ছবি বানাও (Demo)</button>
+        <select id="imgCount"><option value="1">১টা ছবি</option><option value="2">২টা ছবি</option><option value="4" selected>৪টা ছবি</option></select><button class="btn primary" id="imgMake">🎨 ছবি বানাও</button>
         <button class="btn" id="imgDownload" data-bn="PNG ডাউনলোড" data-en="Download PNG">PNG ডাউনলোড</button>
       </div>
-      <canvas id="imgCanvas" width="640" height="640"></canvas>
+      <div id="imgGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0"></div><p id="imgStatus" class="muted"></p><canvas id="imgCanvas" width="640" height="640" style="display:none"></canvas>
       <label>Pro Prompt</label><textarea id="imgProPrompt" rows="3" readonly></textarea>
       <button class="btn ghost" id="imgCopy" data-bn="Prompt কপি" data-en="Copy prompt">Prompt কপি</button>
     </div>
@@ -412,8 +412,28 @@ function drawDemoImage(){
   $('imgProPrompt').value=`Original ${style} artwork: ${prompt}. Clean composition, dramatic lighting, high detail, mobile game quality, no text, no watermark, not copying any existing character or game.`;
   toast(t('Demo ছবি তৈরি ✅','Demo image ready ✅'));
 }
-$('imgMake').onclick=drawDemoImage;
-$('imgDownload').onclick=()=>$('imgCanvas').toBlob(b=>download('nirman-demo-image.png',b,'image/png'));
+const IMG_VARIATIONS=['front view, dramatic golden light','side angle, blue night light','close-up, colorful background','wide scene, sunset sky, different pose'];
+async function makeRealImages(){
+  const prompt=$('imgPrompt').value.trim(), style=$('imgStyle').value, count=parseInt($('imgCount').value||'4');
+  if(!prompt){ toast('আগে ছবির বর্ণনা লেখো'); return; }
+  $('imgProPrompt').value=`Original ${style} artwork: ${prompt}. Clean composition, dramatic lighting, high detail, no text, no watermark, not copying any existing character or game.`;
+  const grid=$('imgGrid'); grid.innerHTML=''; $('imgStatus').textContent='ছবি বানাচ্ছি ভাই, ১ মিনিট পর্যন্ত লাগতে পারে...';
+  let ok=0;
+  for(let i=0;i<count;i++){
+    const box=document.createElement('div'); box.innerHTML='<p class="muted">বানাচ্ছি '+(i+1)+'/'+count+'...</p>'; grid.appendChild(box);
+    try{
+      const full=prompt+', '+style+' style, '+IMG_VARIATIONS[i%IMG_VARIATIONS.length]+', original artwork, no text, variation '+Date.now()+'-'+i;
+      const r=await fetch('https://kaizar-ai-server.onrender.com/api/image?prompt='+encodeURIComponent(full));
+      const d=await r.json();
+      if(!d.imageUrl) throw new Error('no image');
+      box.innerHTML='<img src="'+d.imageUrl+'" style="width:100%;border-radius:14px" alt="Nirzar AI image"><br><a href="'+d.imageUrl+'" target="_blank" rel="noopener">⬇️ ছবি খোলো / সেভ করো</a>';
+      ok++;
+    }catch(e){ box.innerHTML='<p class="muted">এইটা আসেনি, আবার ছবি বানাও চাপ দাও।</p>'; }
+  }
+  $('imgStatus').textContent=ok?('হয়ে গেছে ভাই ✅ '+ok+'টা ছবি। আরও চাইলে আবার বানাও চাপ দাও, নতুন ছবি আসবে।'):'ছবি আসেনি ভাই, সার্ভার জাগতে সময় লাগতে পারে। ১ মিনিট পরে আবার চেষ্টা করো।';
+}
+$('imgMake').onclick=makeRealImages;
+$('imgDownload').onclick=()=>toast('ছবির নিচে সেভ লিংকে চাপ দাও ভাই');
 $('imgCopy').onclick=()=>{ navigator.clipboard?.writeText($('imgProPrompt').value); toast(t('Prompt কপি হয়েছে','Prompt copied')); };
 
 /* ---------- Movie Studio ---------- */
@@ -549,7 +569,7 @@ $('docSearch').onclick=()=>{
 };
 
 /* ---------- Init ---------- */
-applyLang(); showPage('dashboard'); drawDemoImage();
+applyLang(); showPage('dashboard');
 addMsg(t('আসসালামু আলাইকুম ভাই! আমি নিরজার AI। বাংলায় লেখো, আমি ধাপে ধাপে সাহায্য করব। API key না থাকলে আমি Demo Mode-এ থাকব।','Hello bro! I am Nirzar AI. Write in Bangla or English. Without an API key I stay in Demo Mode.'),'ai','General Assistant • Demo Mode');
 </script>
 </body>
