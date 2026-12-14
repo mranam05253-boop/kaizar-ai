@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nirzar AI — নিরজার AI</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>/* Nirzar AI - lightweight, no CDN, works offline */
+:root{--bg:#0b1020;--card:#151c33;--text:#eef2ff;--muted:#9aa7c7;--accent:#f59e0b;--accent2:#2563eb;--border:#263154;--warn:#3a2a10}
+body.light{--bg:#f4f6fb;--card:#ffffff;--text:#16203a;--muted:#5b6b8c;--border:#d7deef;--warn:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);padding-bottom:76px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--border)}
+.brand{display:flex;gap:10px;align-items:center}.brand img{width:40px;height:40px;border-radius:10px}.brand small{display:block;color:var(--muted)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.badge{background:var(--accent);color:#111;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:16px}
+.page{display:none}.page.active{display:block}
+h1{font-size:26px;margin:8px 0}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
+.warn{background:var(--warn)}
+label{display:block;margin:10px 0 6px;font-weight:600}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0}.row.wrap{flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.btn{padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;cursor:pointer;min-height:48px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#f97316);color:#111;border:none}
+.btn.ghost{background:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.quick{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--border);cursor:pointer;text-align:left;color:var(--text);font-size:16px;font-weight:700;min-height:76px}
+.stats strong{display:block;font-size:26px}.stats span{color:var(--muted)}
+.sidenav{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--border);padding:6px}
+.bottomnav button,.sidenav button{flex:0 0 auto;background:none;border:none;color:var(--muted);padding:8px 10px;border-radius:12px;font-size:12px;cursor:pointer;min-width:64px}
+.bottomnav button.active,.sidenav button.active{background:var(--accent2);color:#fff}
+.bottomnav .ico,.sidenav .ico{display:block;font-size:20px}
+.chatbox{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-height:200px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.msg.user{align-self:flex-end;background:var(--accent2);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--border)}
+.msg .meta{display:block;font-size:11px;opacity:.75;margin-bottom:6px}
+.composer textarea{flex:1}
+canvas#imgCanvas{width:100%;max-width:520px;height:auto;border-radius:16px;margin:12px 0;background:#111}
+.preview{width:100%;height:420px;border:1px solid var(--border);border-radius:16px;background:#fff}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.output{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;line-height:1.6;min-height:60px}
+.animatic{height:220px;border-radius:16px;background:linear-gradient(135deg,#1e3a8a,#7c2d12);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:20px;font-weight:700}
+.charout svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.swatch{width:52px;height:52px;border-radius:12px;border:2px solid var(--border);flex:0 0 auto!important}
+.proj{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:#111827;color:#fff;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media(min-width:900px){
+  body{padding-bottom:0;padding-left:210px}
+  .bottomnav{display:none}
+  .sidenav{display:flex;flex-direction:column;position:fixed;left:0;top:61px;bottom:0;width:210px;background:var(--card);border-right:1px solid var(--border);padding:12px;overflow-y:auto}
+  .sidenav button{text-align:left;font-size:15px;padding:12px}
+  .sidenav .ico{display:inline;margin-right:8px;font-size:18px}
+}
+</style>
+</head>
+<body><div style="background:#111827;color:#fff;padding:10px;text-align:center;font-family:sans-serif">🤖 <b>Nirzar AI</b> = Kaizar + Nirman &nbsp; <a style="color:#93c5fd" href="index.html">Kaizar Chat/Image/Pool/Trade</a></div>
+<header class="topbar">
+  <div class="brand"><img src="assets/icon.svg" alt="Nirzar AI icon"><div><strong>নিরজার AI</strong><small>Nirzar AI</small></div></div>
+  <div class="top-actions">
+    <span id="modeBadge" class="badge">Kaizar Brain</span>
+    <button id="langBtn" class="btn ghost" type="button">EN</button>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Theme">☀️</button>
+  </div>
+</header>
+<nav id="sideNav" class="sidenav" aria-label="Modules"></nav>
+<main id="app">
+  <section class="page active" data-page="dashboard">
+    <h1 data-bn="স্বাগতম, ভাই! 🏗️" data-en="Welcome, bro! 🏗️">স্বাগতম, ভাই! 🏗️</h1>
+    <p class="muted" data-bn="এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Kaizar-এর মস্তিষ্কে chat চলবে।" data-en="Chat, image, movie, game, software, character, engineering and knowledge in one app. Without an API key, chat runs on the Kaizar brain.">এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Demo Mode চলবে।</p>
+    <div class="card">
+      <label data-bn="কী বানাতে চাও?" data-en="What do you want to make?">কী বানাতে চাও?</label>
+      <div class="row"><input id="quickPrompt" placeholder="আমাকে Godot-এ মোবাইল জয়স্টিকের কোড দাও"><button class="btn primary" id="quickGo" data-bn="শুরু করো" data-en="Start">শুরু করো</button></div>
+    </div>
+    <div id="quickGrid" class="grid"></div>
+    <div class="grid stats">
+      <div class="card"><strong id="statProjects">0</strong><span data-bn="সেভ করা প্রজেক্ট" data-en="Saved projects">সেভ করা প্রজেক্ট</span></div>
+      <div class="card"><strong id="statProvider">Demo</strong><span data-bn="AI Provider" data-en="AI Provider">AI Provider</span></div>
+      <div class="card"><strong id="statDocs">0</strong><span data-bn="নলেজ ডকুমেন্ট" data-en="Knowledge docs">নলেজ ডকুমেন্ট</span></div>
+    </div>
+    <div class="card warn" data-bn="সৎ কথা: এই APK-তে Muse-এর built-in AI থাকবে না। আসল AI উত্তরের জন্য Settings-এ নিজের free API key বসাতে হবে। Key কাউকে দেবে না।" data-en="Honest note: this APK does not include Muse's built-in AI. For real AI answers, add your own free API key in Settings. Never share your key.">সৎ কথা: এই APK-তে Muse-এর built-in AI থাকবে না। আসল AI উত্তরের জন্য Settings-এ নিজের free API key বসাতে হবে। Key কাউকে দেবে না।</div>
+  </section>
+
+  <section class="page" data-page="chat">
+    <h1 data-bn="এক্সপার্ট চ্যাট" data-en="Expert Chat">এক্সপার্ট চ্যাট</h1>
+    <div class="row wrap">
+      <select id="expertSel" aria-label="Expert"></select>
+      <button class="btn ghost" id="chatClear" data-bn="চ্যাট মুছো" data-en="Clear chat">চ্যাট মুছো</button>
+      <button class="btn ghost" id="chatSave" data-bn="প্রজেক্ট সেভ" data-en="Save project">প্রজেক্ট সেভ</button>
+    </div>
+    <div id="chatBox" class="chatbox"></div>
+    <div class="row composer"><textarea id="chatInput" rows="2" placeholder="বাংলা বা English-এ লেখো..."></textarea><button class="btn primary" id="chatSend" data-bn="পাঠাও" data-en="Send">পাঠাও</button></div>
+  </section>
+
+  <section class="page" data-page="image">
+    <h1 data-bn="ইমেজ স্টুডিও" data-en="Image Studio">ইমেজ স্টুডিও</h1>
+    <p class="muted" data-bn="Demo Mode: canvas দিয়ে নমুনা ছবি বানায়, এটা AI মডেলের ছবি না। আসল AI ছবির জন্য পরে image provider লাগবে।" data-en="Demo Mode: sample artwork drawn with canvas, not from an AI image model. Real AI images need an image provider later.">Demo Mode: canvas দিয়ে নমুনা ছবি বানায়, এটা AI মডেলের ছবি না।</p>
+    <div class="card">
+      <label data-bn="ছবির বর্ণনা" data-en="Image description">ছবির বর্ণনা</label>
+      <input id="imgPrompt" value="নীল আর সোনালি বর্ম পরা যোদ্ধা, বড় জ্বলন্ত নীল তলোয়ার">
+      <div class="row wrap">
+        <select id="imgStyle"><option>Game Hero</option><option>Poster</option><option>Anime</option><option>3D Blocky</option><option>Movie</option></select>
+        <select id="imgRatio"><option value="1">Square 1:1</option><option value="1.78">Wide 16:9</option><option value="0.56">Portrait 9:16</option></select>
+        <button class="btn primary" id="imgMake" data-bn="ছবি বানাও (Demo)" data-en="Make image (Demo)">ছবি বানাও (Demo)</button>
+        <button class="btn" id="imgDownload" data-bn="PNG ডাউনলোড" data-en="Download PNG">PNG ডাউনলোড</button>
+      </div>
+      <canvas id="imgCanvas" width="640" height="640"></canvas>
+      <label>Pro Prompt</label><textarea id="imgProPrompt" rows="3" readonly></textarea>
+      <button class="btn ghost" id="imgCopy" data-bn="Prompt কপি" data-en="Copy prompt">Prompt কপি</button>
+    </div>
+  </section>
+
+  <section class="page" data-page="movie">
+    <h1 data-bn="মুভি স্টুডিও" data-en="Movie Studio">মুভি স্টুডিও</h1>
+    <p class="muted" data-bn="স্ক্রিপ্ট, স্টোরিবোর্ড, শট prompt আর animatic slideshow বানায়। আসল AI ভিডিওর জন্য video provider লাগবে, free নাও হতে পারে।" data-en="Makes script, storyboard, shot prompts and an animatic slideshow. Real AI video needs a video provider and may not be free.">স্ক্রিপ্ট, স্টোরিবোর্ড, শট prompt আর animatic slideshow বানায়।</p>
+    <div class="card">
+      <label data-bn="মুভির আইডিয়া" data-en="Movie idea">মুভির আইডিয়া</label>
+      <input id="movieIdea" value="একজন তরুণ যোদ্ধা তার গ্রাম বাঁচাতে গোল্ডেন ড্রাগনের মুখোমুখি হয়">
+      <div class="row wrap"><button class="btn primary" id="movieMake" data-bn="স্ক্রিপ্ট বানাও" data-en="Make script">স্ক্রিপ্ট বানাও</button><button class="btn" id="moviePlay" data-bn="▶ Animatic চালাও" data-en="▶ Play animatic">▶ Animatic চালাও</button><button class="btn ghost" id="movieSave" data-bn="সেভ" data-en="Save">সেভ</button></div>
+      <div id="animatic" class="animatic">🎬</div>
+      <pre id="movieOut" class="output"></pre>
+    </div>
+  </section>
+
+  <section class="page" data-page="game">
+    <h1 data-bn="গেম বিল্ডার" data-en="Game Builder">গেম বিল্ডার</h1>
+    <div class="card">
+      <label data-bn="গেমের আইডিয়া" data-en="Game idea">গেমের আইডিয়া</label>
+      <input id="gameIdea" value="কয়েন ধরার গেম, মোবাইলে খেলা যাবে">
+      <div class="row wrap">
+        <select id="gameTheme"><option value="forest">🌲 Forest</option><option value="space">🚀 Space</option><option value="sea">🌊 Sea</option></select>
+        <select id="gameSpeed"><option value="2">Slow</option><option value="3" selected>Normal</option><option value="5">Fast</option></select>
+        <button class="btn primary" id="gameMake" data-bn="গেম বানাও" data-en="Make game">গেম বানাও</button>
+        <button class="btn" id="gameDownload" data-bn="HTML ডাউনলোড" data-en="Download HTML">HTML ডাউনলোড</button>
+      </div>
+      <iframe id="gameFrame" class="preview" sandbox="allow-scripts" title="Game preview"></iframe>
+      <label data-bn="কোড (এডিট করা যাবে)" data-en="Code (editable)">কোড (এডিট করা যাবে)</label>
+      <textarea id="gameCode" rows="8" class="code"></textarea>
+      <button class="btn ghost" id="gameApply" data-bn="কোড চালাও" data-en="Run code">কোড চালাও</button>
+    </div>
+  </section>
+
+  <section class="page" data-page="software">
+    <h1 data-bn="সফটওয়্যার বিল্ডার" data-en="Software Builder">সফটওয়্যার বিল্ডার</h1>
+    <div class="card">
+      <label data-bn="কী অ্যাপ বানাবে?" data-en="What app?">কী অ্যাপ বানাবে?</label>
+      <div class="row wrap">
+        <select id="softType"><option value="todo">✅ To-Do App</option><option value="calc">🧮 Calculator</option><option value="notes">📝 Notes App</option><option value="shop">🛒 Small Shop</option></select>
+        <input id="softName" value="আমার অ্যাপ">
+        <button class="btn primary" id="softMake" data-bn="অ্যাপ বানাও" data-en="Make app">অ্যাপ বানাও</button>
+        <button class="btn" id="softDownload" data-bn="HTML ডাউনলোড" data-en="Download HTML">HTML ডাউনলোড</button>
+      </div>
+      <iframe id="softFrame" class="preview" sandbox="allow-scripts" title="Software preview"></iframe>
+      <label data-bn="কোড" data-en="Code">কোড</label>
+      <textarea id="softCode" rows="8" class="code" readonly></textarea>
+    </div>
+  </section>
+
+  <section class="page" data-page="character">
+    <h1 data-bn="ক্যারেক্টার / রোবট ল্যাব" data-en="Character / Robot Lab">ক্যারেক্টার / রোবট ল্যাব</h1>
+    <div class="card">
+      <div class="row wrap">
+        <input id="charName" value="Kaizar">
+        <select id="charType"><option value="warrior">⚔️ Warrior</option><option value="mage">🔮 Mage</option><option value="assassin">🗡️ Assassin</option><option value="robot">🤖 Robot</option></select>
+        <input type="color" id="charColor" value="#2563eb">
+        <button class="btn primary" id="charMake" data-bn="কনসেপ্ট বানাও" data-en="Make concept">কনসেপ্ট বানাও</button>
+      </div>
+      <div id="charOut" class="charout"></div>
+      <div id="charPalette" class="row wrap"></div>
+      <div class="row wrap"><button class="btn" id="charSvg" data-bn="SVG ডাউনলোড" data-en="Download SVG">SVG ডাউনলোড</button><button class="btn ghost" id="charJson" data-bn="JSON ডাউনলোড" data-en="Download JSON">JSON ডাউনলোড</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-page="engineering">
+    <h1 data-bn="ইঞ্জিনিয়ারিং অ্যাসিস্ট্যান্ট" data-en="Engineering Assistant">ইঞ্জিনিয়ারিং অ্যাসিস্ট্যান্ট</h1>
+    <div class="card">
+      <select id="engType">
+        <option value="ohm">⚡ Ohm's Law: V = I × R</option>
+        <option value="power">🔋 Power: P = V × I</option>
+        <option value="speed">🏃 Speed: v = distance / time</option>
+        <option value="area">📐 Rectangle Area: A = L × W</option>
+      </select>
+      <div class="row wrap"><input id="engA" type="number" step="any" placeholder="প্রথম মান / First value"><input id="engB" type="number" step="any" placeholder="দ্বিতীয় মান / Second value"><button class="btn primary" id="engCalc" data-bn="হিসাব করো" data-en="Calculate">হিসাব করো</button></div>
+      <pre id="engOut" class="output"></pre>
+      <p class="warn card" data-bn="⚠️ নিরাপত্তা: আসল বিল্ডিং, বিদ্যুৎ বা মেশিনের কাজের আগে হিসাব যাচাই করো এবং যোগ্য ইঞ্জিনিয়ারের পরামর্শ নাও।" data-en="⚠️ Safety: verify calculations and consult a qualified engineer before real construction, electrical or machine work.">⚠️ নিরাপত্তা: আসল কাজের আগে হিসাব যাচাই করো এবং যোগ্য ইঞ্জিনিয়ারের পরামর্শ নাও।</p>
+    </div>
+  </section>
+
+  <section class="page" data-page="knowledge">
+    <h1 data-bn="নলেজ হাব" data-en="Knowledge Hub">নলেজ হাব</h1>
+    <p class="muted" data-bn="TXT, MD বা code ফাইল আপলোড করো। প্রশ্ন করলে ফাইল থেকে citation সহ উত্তর খুঁজবে। PDF/DOCX এখনো নেই।" data-en="Upload TXT, MD or code files. Ask and it searches with citations. PDF/DOCX not included yet.">TXT, MD বা code ফাইল আপলোড করো। PDF/DOCX এখনো নেই।</p>
+    <div class="card">
+      <input type="file" id="docFile" accept=".txt,.md,.js,.py,.gd,.json,.html,.css" multiple>
+      <div id="docList"></div>
+      <div class="row"><input id="docQuery" placeholder="ডকুমেন্টে কী খুঁজবে?"><button class="btn primary" id="docSearch" data-bn="খুঁজো" data-en="Search">খুঁজো</button></div>
+      <pre id="docOut" class="output"></pre>
+    </div>
+  </section>
+
+  <section class="page" data-page="projects">
+    <h1 data-bn="আমার প্রজেক্ট" data-en="My Projects">আমার প্রজেক্ট</h1>
+    <div class="row"><button class="btn" id="projExport" data-bn="সব JSON এক্সপোর্ট" data-en="Export all JSON">সব JSON এক্সপোর্ট</button></div>
+    <div id="projList"></div>
+  </section>
+
+  <section class="page" data-page="settings">
+    <h1 data-bn="API সেটিংস" data-en="API Settings">API সেটিংস</h1>
+    <div class="card warn" data-bn="🔐 API key পাসওয়ার্ডের মতো। কাউকে পাঠাবে না, code-এর ভিতরে লিখবে না। এখানে key শুধু এই session-এ থাকবে, অ্যাপ বন্ধ করলে মুছে যাবে।" data-en="🔐 An API key is like a password. Never share it or put it in code. Here it stays only for this session and is cleared when the app closes.">🔐 API key পাসওয়ার্ডের মতো। কাউকে পাঠাবে না।</div>
+    <div class="card">
+      <label>Provider</label>
+      <select id="apiProvider"><option value="gemini">Google Gemini (free tier)</option><option value="groq">Groq (free plan)</option><option value="openrouter">OpenRouter</option></select>
+      <label>Model</label><input id="apiModel" placeholder="gemini-2.5-flash">
+      <label>API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="নিজের key এখানে বসাও">
+      <div class="row wrap"><button class="btn primary" id="apiSave" data-bn="সেভ (session)" data-en="Save (session)">সেভ (session)</button><button class="btn" id="apiTest" data-bn="Test Connection" data-en="Test Connection">Test Connection</button><button class="btn ghost" id="apiClear" data-bn="Key মুছো" data-en="Clear key">Key মুছো</button></div>
+      <pre id="apiOut" class="output"></pre>
+      <p class="muted" data-bn="Free tier-এ প্রতিদিন limit থাকে, limit শেষ হলে পরের দিন আবার চলবে। Provider free থাকবে এমন গ্যারান্টি নেই।" data-en="Free tiers have daily limits; when the limit ends, wait for reset. No provider guarantees free forever.">Free tier-এ প্রতিদিন limit থাকে।</p>
+    </div>
+  </section>
+</main>
+<nav id="bottomNav" class="bottomnav" aria-label="Modules"></nav>
+<div id="toast" class="toast" role="status"></div>
+<script>/* Nirzar AI (নিরজার AI) - Capacitor web app
+   Lightweight, no CDN, works offline in Demo Mode.
+   API key: sessionStorage only, never hardcoded, never shared. */
+'use strict';
+const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
+let lang = localStorage.getItem('nirman-lang') || 'bn';
+const t = (bn, en) => lang === 'bn' ? bn : en;
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2600); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function download(name, content, type='text/plain'){
+  const a=document.createElement('a');
+  a.href = content instanceof Blob ? URL.createObjectURL(content) : URL.createObjectURL(new Blob([content],{type}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* ---------- Navigation ---------- */
+const MODULES=[
+ ['dashboard','🏠','ড্যাশবোর্ড','Dashboard'],['chat','💬','চ্যাট','Chat'],['image','🖼️','ছবি','Image'],
+ ['movie','🎬','মুভি','Movie'],['game','🎮','গেম','Game'],['software','💻','সফটওয়্যার','Software'],
+ ['character','🤖','ক্যারেক্টার','Character'],['engineering','⚙️','ইঞ্জিনিয়ারিং','Engineering'],
+ ['knowledge','📚','নলেজ','Knowledge'],['projects','🗂️','প্রজেক্ট','Projects'],['settings','🔐','সেটিংস','Settings']
+];
+function buildNav(){
+  const html = MODULES.map(m=>`<button data-nav="${m[0]}"><span class="ico">${m[1]}</span>${lang==='bn'?m[2]:m[3]}</button>`).join('');
+  $('bottomNav').innerHTML=html; $('sideNav').innerHTML=html;
+  $$('[data-nav]').forEach(b=>b.onclick=()=>showPage(b.dataset.nav));
+  $('quickGrid').innerHTML = MODULES.slice(1,9).map(m=>`<button class="quick" data-nav="${m[0]}">${m[1]}<br>${lang==='bn'?m[2]:m[3]}</button>`).join('');
+  $$('#quickGrid [data-nav]').forEach(b=>b.onclick=()=>showPage(b.dataset.nav));
+}
+function showPage(name){
+  $$('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));
+  $$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
+  window.scrollTo({top:0});
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  $$('[data-bn]').forEach(el=>{ el.textContent = lang==='bn' ? el.dataset.bn : el.dataset.en; });
+  $('langBtn').textContent = lang==='bn' ? 'EN' : 'বাংলা';
+  buildNav(); buildExperts(); refreshStats(); renderProjects(); renderDocs();
+}
+$('langBtn').onclick=()=>{ lang = lang==='bn'?'en':'bn'; localStorage.setItem('nirman-lang',lang); applyLang(); };
+$('themeBtn').onclick=()=>{ document.body.classList.toggle('light'); $('themeBtn').textContent=document.body.classList.contains('light')?'🌙':'☀️'; };
+
+/* ---------- Projects (localStorage) ---------- */
+const getProjects=()=>JSON.parse(localStorage.getItem('nirman-projects')||'[]');
+function saveProject(type,title,content){
+  const list=getProjects();
+  list.unshift({id:Date.now(),type,title:String(title).slice(0,80),content:String(content),date:new Date().toISOString()});
+  localStorage.setItem('nirman-projects',JSON.stringify(list.slice(0,100)));
+  refreshStats(); renderProjects(); toast(t('প্রজেক্ট সেভ হয়েছে ✅','Project saved ✅'));
+}
+function renderProjects(){
+  const list=getProjects(); const box=$('projList'); if(!box) return;
+  box.innerHTML = list.length ? list.map(p=>`<div class="card proj"><div><strong>${esc(p.title)}</strong><br><small class="muted">${esc(p.type)} • ${new Date(p.date).toLocaleString()}</small></div><button class="btn ghost" data-del="${p.id}">🗑️</button></div>`).join('')
+    : `<div class="card muted">${t('এখনো কোনো প্রজেক্ট নেই। চ্যাট, গেম বা মুভি বানিয়ে সেভ করো।','No projects yet. Make a chat, game or movie and save it.')}</div>`;
+  $$('[data-del]').forEach(b=>b.onclick=()=>{ localStorage.setItem('nirman-projects',JSON.stringify(getProjects().filter(p=>p.id!=b.dataset.del))); renderProjects(); refreshStats(); });
+}
+$('projExport').onclick=()=>download('nirman-projects.json',JSON.stringify(getProjects(),null,2),'application/json');
+
+/* ---------- API settings (session only) ---------- */
+const apiCfg=()=>({provider:sessionStorage.getItem('nirman-provider')||'gemini',model:sessionStorage.getItem('nirman-model')||'',key:sessionStorage.getItem('nirman-key')||''});
+const DEFAULT_MODELS={gemini:'gemini-2.5-flash',groq:'llama-3.3-70b-versatile',openrouter:'openai/gpt-4o-mini'};
+function refreshStats(){
+  $('statProjects').textContent=getProjects().length;
+  $('statDocs').textContent=docs.length;
+  const c=apiCfg();
+  $('statProvider').textContent=c.key?c.provider:'Demo';
+  $('modeBadge').textContent=c.key?('AI: '+c.provider):'Kaizar Brain';
+}
+$('apiSave').onclick=()=>{
+  sessionStorage.setItem('nirman-provider',$('apiProvider').value);
+  sessionStorage.setItem('nirman-model',$('apiModel').value.trim());
+  sessionStorage.setItem('nirman-key',$('apiKey').value.trim());
+  $('apiKey').value=''; refreshStats();
+  $('apiOut').textContent=t('✅ সেভ হয়েছে শুধু এই session-এর জন্য। অ্যাপ বন্ধ করলে key মুছে যাবে।','✅ Saved for this session only. Closing the app clears the key.');
+};
+$('apiClear').onclick=()=>{ ['nirman-provider','nirman-model','nirman-key'].forEach(k=>sessionStorage.removeItem(k)); refreshStats(); $('apiOut').textContent=t('Key মুছে গেছে। এখন Kaizar Brain চলবে।','Key cleared. Kaizar Brain will answer now.'); };
+async function providerFetch(path,opts={}){
+  const c=apiCfg(); const model=c.model||DEFAULT_MODELS[c.provider];
+  let url,headers={'Content-Type':'application/json'};
+  if(c.provider==='gemini'){ url=`https://generativelanguage.googleapis.com/v1beta/${path}`; headers['x-goog-api-key']=c.key; }
+  else if(c.provider==='groq'){ url=`https://api.groq.com/openai/v1/${path}`; headers.Authorization='Bearer '+c.key; }
+  else { url=`https://openrouter.ai/api/v1/${path}`; headers.Authorization='Bearer '+c.key; }
+  const res=await fetch(url,{...opts,headers:{...headers,...(opts.headers||{})}});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){
+    if(res.status===429) throw new Error(t('⏳ Free limit শেষ। কিছুক্ষণ পরে বা আগামীকাল আবার চেষ্টা করো।','⏳ Free limit reached. Try later or tomorrow.'));
+    if(res.status===401||res.status===403) throw new Error(t('🔐 API key ভুল বা অনুমতি নেই। Key আবার চেক করো।','🔐 Invalid API key or no permission. Check the key.'));
+    throw new Error((data.error&&data.error.message)||('HTTP '+res.status));
+  }
+  return {data,model};
+}
+$('apiTest').onclick=async()=>{
+  const c=apiCfg();
+  if(!c.key){ $('apiOut').textContent=t('আগে নিজের free API key বসিয়ে সেভ করো। Key ছাড়া Demo Mode চলবে।','Add and save your free API key first. Without a key, Demo Mode runs.'); return; }
+  $('apiOut').textContent=t('টেস্ট হচ্ছে...','Testing...');
+  try{
+    await providerFetch(c.provider==='gemini'?'models':'models');
+    $('apiOut').textContent=t('✅ Connection ঠিক আছে! এখন চ্যাটে আসল AI উত্তর আসবে।','✅ Connection works! Chat will now use the real AI.');
+  }catch(e){ $('apiOut').textContent='❌ '+e.message; }
+};
+async function askProvider(prompt,expert){
+  const c=apiCfg(); const model=c.model||DEFAULT_MODELS[c.provider];
+  const system=`You are ${expert} inside Nirzar AI. Reply in simple Bangla mixed with English, friendly like a brother, step by step. Be honest about uncertainty. Never claim to know everything.`;
+  if(c.provider==='gemini'){
+    const {data}=await providerFetch(`models/${encodeURIComponent(model)}:generateContent`,{method:'POST',body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{parts:[{text:prompt}]}]})});
+    return data.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||t('কোনো উত্তর আসেনি।','No answer returned.');
+  }
+  const {data}=await providerFetch('chat/completions',{method:'POST',body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:prompt}]})});
+  return data.choices?.[0]?.message?.content||t('কোনো উত্তর আসেনি।','No answer returned.');
+}
+
+/* ---------- Expert chat ---------- */
+const EXPERTS=['Auto Router','General Assistant','Software Architect','Frontend Developer','Backend Developer','Full-Stack Developer','Mobile App Developer','Game Developer','AI/ML Engineer','Cybersecurity Reviewer','QA/Test Engineer','Mechanical Engineer','Electrical Engineer','Civil Engineer','Robotics Engineer','Image Prompt Engineer','Video/Movie Director','Character Designer','Game Skin/Texture Designer'];
+function buildExperts(){ const cur=$('expertSel').value; $('expertSel').innerHTML=EXPERTS.map(e=>`<option>${e}</option>`).join(''); if(cur) $('expertSel').value=cur; }
+function routeExpert(q){
+  const s=q.toLowerCase();
+  if(/godot|unity|game|গেম|জয়স্টিক|hero|হিরো/.test(s)) return 'Game Developer';
+  if(/ছবি|image|poster|thumbnail/.test(s)) return 'Image Prompt Engineer';
+  if(/মুভি|video|ভিডিও|script|গল্প/.test(s)) return 'Video/Movie Director';
+  if(/robot|রোবট|arduino|esp32/.test(s)) return 'Robotics Engineer';
+  if(/circuit|volt|current|বিদ্যুৎ/.test(s)) return 'Electrical Engineer';
+  if(/beam|building|বিল্ডিং|civil/.test(s)) return 'Civil Engineer';
+  if(/app|website|software|code|কোড|python|javascript/.test(s)) return 'Full-Stack Developer';
+  return 'General Assistant';
+}
+function demoAnswer(q,expert){
+  const s=q.toLowerCase();
+  if(/জয়স্টিক|joystick/.test(s)) return `ভাই, Demo Mode উত্তর (${expert}):\n\n১. Planner: বাম দিকে গোল জয়স্টিক, টানলে knob নড়বে, ছাড়লে মাঝখানে ফিরবে।\n২. Architect: Main → CanvasLayer → Joystick (Control, size 200×200, Bottom Left anchor)।\n৩. Developer: Joystick script-এ touch index মনে রাখো, output নামে Vector2 দাও, deadzone 0.15 রাখো।\n৪. Player: velocity = joystick.output * speed; move_and_slide()\n৫. Tester: Project Settings → Emulate Touch From Mouse = On করে টেস্ট করো।\n\nআসল AI দিয়ে পুরো কোড পেতে Settings-এ free API key বসাও।`;
+  if(/গেম|game/.test(s)) return `ভাই, Demo Mode উত্তর (${expert}):\n\n১. ছোট করে শুরু করো: 1v1, একটা lane, ৫ মিনিট।\n২. Hero, tower, crystal, minion — আগে placeholder art।\n৩. Low graphics, 30 FPS target রাখো যাতে Infinix-এ smooth চলে।\n৪. Game Builder মডিউলে এখনই খেলার মতো ছোট গেম বানাতে পারো।\n\nআসল AI উত্তরের জন্য free API key বসাও।`;
+  if(/কোড|code|app|website/.test(s)) return `ভাই, Demo Mode উত্তর (${expert}):\n\nPlanner → Architect → Developer → Reviewer → Tester\n১. আগে requirement লেখো। ২. ছোট MVP বানাও। ৩. কোড লিখে টেস্ট করো। ৪. বাগ ঠিক করে আবার টেস্ট।\nSoftware Builder মডিউলে এখনই ছোট অ্যাপ বানিয়ে preview দেখতে পারো।\n\nপুরো কোডের জন্য free API key বসাও।`;
+  return `ভাই, আমি Demo Mode-এ আছি (${expert})। তোমার প্রশ্ন: "${q}"\n\nDemo Mode-এ আমি সাধারণ গাইড দিতে পারি, কিন্তু আসল AI-এর মতো গভীর উত্তর দিতে পারি না। Settings-এ নিজের free Gemini/Groq API key বসালে আসল AI উত্তর আসবে। Key কাউকে দেবে না।`;
+}
+function addMsg(text,who,meta=''){
+  const d=document.createElement('div'); d.className='msg '+who;
+  d.innerHTML=(meta?`<span class="meta">${esc(meta)}</span>`:'')+esc(text);
+  $('chatBox').appendChild(d); d.scrollIntoView({behavior:'smooth'});
+  return d;
+}
+async function sendChat(text){
+  const q=(text??$('chatInput').value).trim(); if(!q) return;
+  $('chatInput').value='';
+  addMsg(q,'user',t('তুমি','You'));
+  const sel=$('expertSel').value; const expert=sel==='Auto Router'?routeExpert(q):sel;
+  const c=apiCfg();
+  const wait=addMsg(t('ভাবছি... সার্ভার ঘুমিয়ে থাকলে ১ মিনিট লাগতে পারে।','Thinking... if the server is asleep it can take 1 minute.'),'ai',expert+' • '+(c.key?c.provider:'Kaizar Brain'));
+  try{
+    let ans,src=c.key?c.provider:'Kaizar Brain'; if(c.key){ans=await askProvider(q,expert);}else{try{const r=await fetch('https://kaizar-ai-server.onrender.com/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'তুমি Nirzar AI-র '+expert+' expert। সহজ বাংলায় উত্তর দাও: '+q})});const d=await r.json();if(d.reply){ans=d.reply;}else{src='Demo Mode (Kaizar সাড়া দেয়নি)';ans=demoAnswer(q,expert);}}catch(e){src='Demo Mode (Kaizar সাড়া দেয়নি)';ans=demoAnswer(q,expert);}}
+    wait.innerHTML=`<span class="meta">${esc(expert)} • ${esc(src)}</span>`+esc(ans);
+  }catch(e){
+    wait.innerHTML=`<span class="meta">${esc(expert)}</span>`+esc('❌ '+e.message+'\n'+t('Demo Mode-এ ফিরে যেতে Settings থেকে key মুছে দাও।','Clear the key in Settings to return to Demo Mode.'));
+  }
+}
+$('chatSend').onclick=()=>sendChat();
+$('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendChat(); } });
+$('chatClear').onclick=()=>$('chatBox').innerHTML='';
+$('chatSave').onclick=()=>saveProject('Chat',t('চ্যাট প্রজেক্ট','Chat project'),$('chatBox').innerText);
+$('quickGo').onclick=()=>{ showPage('chat'); sendChat($('quickPrompt').value); };
+
+/* ---------- Image Studio (Demo canvas) ---------- */
+function hashCode(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
+function drawDemoImage(){
+  const prompt=$('imgPrompt').value, style=$('imgStyle').value, ratio=parseFloat($('imgRatio').value);
+  const cv=$('imgCanvas'); cv.width=640; cv.height=Math.round(640/ratio);
+  const x=cv.getContext('2d'); const h=hashCode(prompt+style);
+  const hues=[h%360,(h>>3)%360,(h>>6)%360];
+  const g=x.createLinearGradient(0,0,0,cv.height);
+  g.addColorStop(0,`hsl(${hues[0]},70%,22%)`); g.addColorStop(1,`hsl(${hues[1]},75%,45%)`);
+  x.fillStyle=g; x.fillRect(0,0,cv.width,cv.height);
+  x.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<70;i++){ x.beginPath(); x.arc((h*(i+7))%cv.width,(h*(i+13))%cv.height,2,0,7); x.fill(); }
+  // Simple original hero silhouette (no copyrighted assets)
+  const cx=cv.width/2, cy=cv.height*0.58, s=Math.min(cv.width,cv.height)/320;
+  x.fillStyle=`hsl(${hues[2]},80%,55%)`;
+  x.beginPath(); x.arc(cx,cy-90*s,42*s,0,7); x.fill();                 // head
+  x.fillRect(cx-55*s,cy-45*s,110*s,150*s);                              // armor body
+  x.fillStyle='#fbbf24'; x.fillRect(cx-55*s,cy-45*s,110*s,18*s);        // gold trim
+  x.strokeStyle='#93c5fd'; x.lineWidth=14*s; x.lineCap='round';
+  x.beginPath(); x.moveTo(cx+70*s,cy-30*s); x.lineTo(cx+150*s,cy-170*s); x.stroke(); // glowing sword
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,cv.height-64,cv.width,64);
+  x.fillStyle='#fff'; x.font='bold 26px sans-serif'; x.textAlign='center';
+  x.fillText('DEMO MODE • '+style,cx,cv.height-24);
+  $('imgProPrompt').value=`Original ${style} artwork: ${prompt}. Clean composition, dramatic lighting, high detail, mobile game quality, no text, no watermark, not copying any existing character or game.`;
+  toast(t('Demo ছবি তৈরি ✅','Demo image ready ✅'));
+}
+$('imgMake').onclick=drawDemoImage;
+$('imgDownload').onclick=()=>$('imgCanvas').toBlob(b=>download('nirman-demo-image.png',b,'image/png'));
+$('imgCopy').onclick=()=>{ navigator.clipboard?.writeText($('imgProPrompt').value); toast(t('Prompt কপি হয়েছে','Prompt copied')); };
+
+/* ---------- Movie Studio ---------- */
+let movieScenes=[], movieTimer=null;
+$('movieMake').onclick=()=>{
+  const idea=$('movieIdea').value.trim()||'একটি ছোট গল্প';
+  movieScenes=[
+    ['🎬 দৃশ্য ১ — শুরু',`${idea}। সকালের আলো, শান্ত গ্রাম, নায়ক দূরে তাকিয়ে আছে।`,'Wide shot, golden morning light, hopeful mood'],
+    ['⚔️ দৃশ্য ২ — সমস্যা','বিপদ আসে। নায়ক ভয় পায়, কিন্তু বন্ধুদের কথা মনে পড়ে।','Close-up, tense music, dark clouds'],
+    ['🔥 দৃশ্য ৩ — লড়াই','নায়ক সাহস করে এগিয়ে যায়, নিজের শক্তি খুঁজে পায়।','Action shot, glowing effects, fast camera'],
+    ['🏆 দৃশ্য ৪ — শেষ','গ্রাম বাঁচে। সবাই হাসে। নায়ক শেখে: সাহস মানে ভয় না থাকা নয়।','Sunset wide shot, warm colors, happy ending']
+  ];
+  $('movieOut').textContent='🎬 '+idea+'\n\n'+movieScenes.map((s,i)=>`${s[0]}\nস্ক্রিপ্ট: ${s[1]}\nShot prompt: ${s[2]}\nCaption: ${s[1]}`).join('\n\n')+
+    '\n\n⚠️ আসল AI ভিডিওর জন্য video provider লাগবে, free নাও হতে পারে। এটা script + storyboard + animatic।';
+  $('animatic').textContent=movieScenes[0][0]+'\n'+movieScenes[0][1];
+};
+$('moviePlay').onclick=()=>{
+  if(!movieScenes.length) $('movieMake').click();
+  clearInterval(movieTimer); let i=0;
+  const show=()=>{ $('animatic').textContent=movieScenes[i%movieScenes.length][0]+'\n'+movieScenes[i%movieScenes.length][1]; i++; };
+  show(); movieTimer=setInterval(show,2200);
+  setTimeout(()=>clearInterval(movieTimer),2200*movieScenes.length);
+};
+$('movieSave').onclick=()=>saveProject('Movie',$('movieIdea').value,$('movieOut').textContent);
+
+/* ---------- Game Builder (sandboxed iframe) ---------- */
+function gameHTML(){
+  const theme=$('gameTheme').value, speed=$('gameSpeed').value, idea=esc($('gameIdea').value);
+  const bg={forest:'#14532d',space:'#111827',sea:'#0c4a6e'}[theme];
+  const emoji={forest:'🌲',space:'🚀',sea:'🌊'}[theme];
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font-family:sans-serif;background:${bg};color:#fff;text-align:center}canvas{background:rgba(255,255,255,.08);max-width:100%;touch-action:none}button{font-size:22px;padding:10px 18px;margin:4px;border-radius:12px;border:none}</style></head>
+<body><h3>${emoji} ${idea}</h3><p>Score: <b id="s">0</b> • Time: <b id="tm">30</b> • কয়েন ধরো, লাল বল এড়াও!</p>
+<canvas id="c" width="360" height="360"></canvas><br>
+<button id="l">⬅️</button><button id="u">⬆️</button><button id="d">⬇️</button><button id="r">➡️</button><button id="p">⏸️</button>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let px=170,py=300,score=0,time=30,paused=false,over=false;
+let coins=Array.from({length:6},()=>({x:Math.random()*330+10,y:Math.random()*330+10}));
+let enemy={x:40,y:40};const keys={};
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+const hold=(id,k)=>{const b=document.getElementById(id);b.onpointerdown=()=>keys[k]=true;b.onpointerup=b.onpointerleave=()=>keys[k]=false;};
+hold('l','ArrowLeft');hold('r','ArrowRight');hold('u','ArrowUp');hold('d','ArrowDown');
+document.getElementById('p').onclick=()=>paused=!paused;
+setInterval(()=>{if(!paused&&!over&&--time<=0){over=true;alert(score>=10?'🏆 জিতেছো! Score '+score:'⏰ শেষ! Score '+score);}document.getElementById('tm').textContent=Math.max(time,0);},1000);
+(function loop(){requestAnimationFrame(loop);if(paused||over)return;const sp=${speed};
+if(keys.ArrowLeft)px-=sp;if(keys.ArrowRight)px+=sp;if(keys.ArrowUp)py-=sp;if(keys.ArrowDown)py+=sp;
+px=Math.max(10,Math.min(340,px));py=Math.max(10,Math.min(340,py));
+enemy.x+=(px-enemy.x)*0.008;enemy.y+=(py-enemy.y)*0.008;
+x.clearRect(0,0,360,360);x.font='26px serif';
+coins.forEach(c=>{x.fillText('🪙',c.x,c.y);if(Math.hypot(px-c.x,py-c.y)<28){score++;document.getElementById('s').textContent=score;c.x=Math.random()*330+10;c.y=Math.random()*330+10;}});
+x.fillText('🔴',enemy.x,enemy.y);x.fillText('🦸',px,py);
+if(Math.hypot(px-enemy.x,py-enemy.y)<26){over=true;alert('💥 ধরা পড়েছো! Score '+score);}
+})();
+<\/script></body></html>`;
+}
+$('gameMake').onclick=()=>{ const code=gameHTML(); $('gameCode').value=code; $('gameFrame').srcdoc=code; saveProject('Game',$('gameIdea').value,code); };
+$('gameApply').onclick=()=>{ $('gameFrame').srcdoc=$('gameCode').value; toast(t('গেম চলছে 🎮','Game running 🎮')); };
+$('gameDownload').onclick=()=>download('nirman-game.html',$('gameCode').value||gameHTML(),'text/html');
+
+/* ---------- Software Builder ---------- */
+function softHTML(){
+  const type=$('softType').value, name=esc($('softName').value||'আমার অ্যাপ');
+  const bodies={
+    todo:`<input id="i" placeholder="নতুন কাজ"><button onclick="add()">যোগ করো</button><ul id="l"></ul><script>function add(){if(!i.value)return;const li=document.createElement('li');li.textContent=i.value;li.onclick=()=>li.remove();l.appendChild(li);i.value='';}<\/script>`,
+    calc:`<input id="a" type="number" placeholder="সংখ্যা ১"><input id="b" type="number" placeholder="সংখ্যা ২"><br><button onclick="r.textContent=+a.value+ +b.value">+</button><button onclick="r.textContent=a.value-b.value">−</button><button onclick="r.textContent=a.value*b.value">×</button><h2 id="r">0</h2>`,
+    notes:`<textarea id="n" rows="8" style="width:100%" placeholder="নোট লেখো..."></textarea><button onclick="localStorage.setItem('note',n.value);alert('সেভ হয়েছে')">সেভ</button><script>n.value=localStorage.getItem('note')||'';<\/script>`,
+    shop:`<div>🍎 আপেল ৳50 <button onclick="add(50)">কিনো</button></div><div>🍌 কলা ৳30 <button onclick="add(30)">কিনো</button></div><h2>মোট: ৳<span id="t">0</span></h2><script>let s=0;function add(p){s+=p;t.textContent=s;}<\/script>`
+  };
+  return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;padding:20px;background:#f4f6fb}input,textarea{padding:10px;margin:4px;border-radius:10px;border:1px solid #ccc}button{padding:10px 16px;margin:4px;border-radius:10px;border:none;background:#f59e0b;font-weight:bold}</style></head>
+<body><h1>${name}</h1>${bodies[type]}</body></html>`;
+}
+$('softMake').onclick=()=>{ const code=softHTML(); $('softCode').value=code; $('softFrame').srcdoc=code; saveProject('Software',$('softName').value,code); };
+$('softDownload').onclick=()=>download('nirman-app.html',$('softCode').value||softHTML(),'text/html');
+
+/* ---------- Character / Robot Lab ---------- */
+let charSVG='';
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); const r=Math.min(255,Math.max(0,(n>>16)+amt)),g=Math.min(255,Math.max(0,((n>>8)&255)+amt)),b=Math.min(255,Math.max(0,(n&255)+amt)); return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0'); }
+$('charMake').onclick=()=>{
+  const name=esc($('charName').value||'Hero'), type=$('charType').value, c=$('charColor').value;
+  const icon={warrior:'⚔️',mage:'🔮',assassin:'🗡️',robot:'🤖'}[type];
+  charSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380"><rect width="320" height="380" rx="24" fill="${shade(c,-70)}"/><circle cx="160" cy="95" r="48" fill="${shade(c,60)}"/><rect x="95" y="150" width="130" height="150" rx="24" fill="${c}"/><rect x="95" y="150" width="130" height="26" fill="#fbbf24"/><text x="160" y="345" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">${icon} ${name}</text></svg>`;
+  $('charOut').innerHTML=charSVG;
+  $('charPalette').innerHTML=[c,shade(c,50),shade(c,-50),'#fbbf24','#111827'].map(p=>`<div class="swatch" title="${p}" style="background:${p}"></div>`).join('');
+  saveProject('Character',name,JSON.stringify({name,type,color:c},null,2));
+};
+$('charSvg').onclick=()=>{ if(!charSVG) $('charMake').click(); download('character.svg',charSVG,'image/svg+xml'); };
+$('charJson').onclick=()=>download('character.json',JSON.stringify({name:$('charName').value,type:$('charType').value,color:$('charColor').value},null,2),'application/json');
+
+/* ---------- Engineering ---------- */
+$('engCalc').onclick=()=>{
+  const a=parseFloat($('engA').value), b=parseFloat($('engB').value), type=$('engType').value;
+  if(isNaN(a)||isNaN(b)){ $('engOut').textContent=t('দুইটা সংখ্যা দাও ভাই।','Enter two numbers.'); return; }
+  const rows={
+    ohm:`Formula: V = I × R\nV = ${a} A × ${b} Ω = ${(a*b).toFixed(3)} V`,
+    power:`Formula: P = V × I\nP = ${a} V × ${b} A = ${(a*b).toFixed(3)} W`,
+    speed:b===0?'⚠️ Time 0 হতে পারে না।':`Formula: v = distance / time\nv = ${a} m / ${b} s = ${(a/b).toFixed(3)} m/s`,
+    area:`Formula: A = L × W\nA = ${a} m × ${b} m = ${(a*b).toFixed(3)} m²`
+  };
+  $('engOut').textContent=rows[type]+'\n\n⚠️ '+t('আসল কাজের আগে যাচাই করো, যোগ্য ইঞ্জিনিয়ারের পরামর্শ নাও।','Verify before real work and consult a qualified engineer.');
+};
+
+/* ---------- Knowledge Hub ---------- */
+let docs=JSON.parse(localStorage.getItem('nirman-docs')||'[]');
+function renderDocs(){
+  const box=$('docList'); if(!box) return;
+  box.innerHTML=docs.map((d,i)=>`<div class="card proj"><span>📄 ${esc(d.name)} <small class="muted">(${d.text.length} chars)</small></span><button class="btn ghost" data-doc="${i}">🗑️</button></div>`).join('');
+  $$('[data-doc]').forEach(b=>b.onclick=()=>{ docs.splice(+b.dataset.doc,1); localStorage.setItem('nirman-docs',JSON.stringify(docs)); renderDocs(); refreshStats(); });
+}
+$('docFile').addEventListener('change',async e=>{
+  for(const f of e.target.files){
+    if(f.size>500000){ toast(t('ফাইল বড়: ','File too large: ')+f.name); continue; }
+    docs.push({name:f.name,text:await f.text()});
+  }
+  localStorage.setItem('nirman-docs',JSON.stringify(docs)); renderDocs(); refreshStats();
+  toast(t('ডকুমেন্ট যোগ হয়েছে 📚','Document added 📚'));
+});
+$('docSearch').onclick=()=>{
+  const q=$('docQuery').value.trim().toLowerCase();
+  if(!q||!docs.length){ $('docOut').textContent=t('আগে ডকুমেন্ট আপলোড করে প্রশ্ন লেখো।','Upload a document and write a question first.'); return; }
+  const words=q.split(/\s+/).filter(w=>w.length>2);
+  const hits=[];
+  for(const d of docs){
+    d.text.split(/\n{2,}/).forEach((chunk,i)=>{
+      const score=words.filter(w=>chunk.toLowerCase().includes(w)).length;
+      if(score) hits.push({score,name:d.name,chunk:chunk.trim().slice(0,500),i});
+    });
+  }
+  hits.sort((a,b)=>b.score-a.score);
+  $('docOut').textContent=hits.length
+    ? hits.slice(0,3).map(h=>`[Doc: ${h.name}]\n${h.chunk}`).join('\n\n---\n\n')
+    : t('ডকুমেন্টে এই বিষয়ে কিছু পাওয়া যায়নি। আমি অনুমান করে উত্তর দেব না।','Nothing found in the documents. I will not guess an answer.');
+};
+
+/* ---------- Init ---------- */
+applyLang(); showPage('dashboard'); drawDemoImage();
+addMsg(t('আসসালামু আলাইকুম ভাই! আমি নিরজার AI। বাংলায় লেখো, আমি ধাপে ধাপে সাহায্য করব। API key না থাকলে আমি Demo Mode-এ থাকব।','Hello bro! I am Nirzar AI. Write in Bangla or English. Without an API key I stay in Demo Mode.'),'ai','General Assistant • Demo Mode');
+</script>
+</body>
+</html>

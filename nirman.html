@@ -65,7 +65,7 @@ canvas#imgCanvas{width:100%;max-width:520px;height:auto;border-radius:16px;margi
 <header class="topbar">
   <div class="brand"><img src="assets/icon.svg" alt="Nirman AI Studio icon"><div><strong>নির্মাণ AI Studio</strong><small>Nirman AI Studio</small></div></div>
   <div class="top-actions">
-    <span id="modeBadge" class="badge">Demo Mode</span>
+    <span id="modeBadge" class="badge">Kaizar Brain</span>
     <button id="langBtn" class="btn ghost" type="button">EN</button>
     <button id="themeBtn" class="btn ghost" type="button" aria-label="Theme">☀️</button>
   </div>
@@ -74,7 +74,7 @@ canvas#imgCanvas{width:100%;max-width:520px;height:auto;border-radius:16px;margi
 <main id="app">
   <section class="page active" data-page="dashboard">
     <h1 data-bn="স্বাগতম, ভাই! 🏗️" data-en="Welcome, bro! 🏗️">স্বাগতম, ভাই! 🏗️</h1>
-    <p class="muted" data-bn="এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Demo Mode চলবে।" data-en="Chat, image, movie, game, software, character, engineering and knowledge in one app. Without an API key it runs in Demo Mode.">এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Demo Mode চলবে।</p>
+    <p class="muted" data-bn="এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Kaizar-এর মস্তিষ্কে chat চলবে।" data-en="Chat, image, movie, game, software, character, engineering and knowledge in one app. Without an API key, chat runs on the Kaizar brain.">এক অ্যাপে চ্যাট, ছবি, মুভি, গেম, সফটওয়্যার, ক্যারেক্টার, ইঞ্জিনিয়ারিং আর নলেজ। API key ছাড়া Demo Mode চলবে।</p>
     <div class="card">
       <label data-bn="কী বানাতে চাও?" data-en="What do you want to make?">কী বানাতে চাও?</label>
       <div class="row"><input id="quickPrompt" placeholder="আমাকে Godot-এ মোবাইল জয়স্টিকের কোড দাও"><button class="btn primary" id="quickGo" data-bn="শুরু করো" data-en="Start">শুরু করো</button></div>
@@ -294,7 +294,7 @@ function refreshStats(){
   $('statDocs').textContent=docs.length;
   const c=apiCfg();
   $('statProvider').textContent=c.key?c.provider:'Demo';
-  $('modeBadge').textContent=c.key?('AI: '+c.provider):'Demo Mode';
+  $('modeBadge').textContent=c.key?('AI: '+c.provider):'Kaizar Brain';
 }
 $('apiSave').onclick=()=>{
   sessionStorage.setItem('nirman-provider',$('apiProvider').value);
@@ -303,7 +303,7 @@ $('apiSave').onclick=()=>{
   $('apiKey').value=''; refreshStats();
   $('apiOut').textContent=t('✅ সেভ হয়েছে শুধু এই session-এর জন্য। অ্যাপ বন্ধ করলে key মুছে যাবে।','✅ Saved for this session only. Closing the app clears the key.');
 };
-$('apiClear').onclick=()=>{ ['nirman-provider','nirman-model','nirman-key'].forEach(k=>sessionStorage.removeItem(k)); refreshStats(); $('apiOut').textContent=t('Key মুছে গেছে। এখন Demo Mode।','Key cleared. Now in Demo Mode.'); };
+$('apiClear').onclick=()=>{ ['nirman-provider','nirman-model','nirman-key'].forEach(k=>sessionStorage.removeItem(k)); refreshStats(); $('apiOut').textContent=t('Key মুছে গেছে। এখন Kaizar Brain চলবে।','Key cleared. Kaizar Brain will answer now.'); };
 async function providerFetch(path,opts={}){
   const c=apiCfg(); const model=c.model||DEFAULT_MODELS[c.provider];
   let url,headers={'Content-Type':'application/json'};
@@ -372,10 +372,10 @@ async function sendChat(text){
   addMsg(q,'user',t('তুমি','You'));
   const sel=$('expertSel').value; const expert=sel==='Auto Router'?routeExpert(q):sel;
   const c=apiCfg();
-  const wait=addMsg(t('ভাবছি...','Thinking...'),'ai',expert+' • '+(c.key?c.provider:'Demo Mode'));
+  const wait=addMsg(t('ভাবছি... সার্ভার ঘুমিয়ে থাকলে ১ মিনিট লাগতে পারে।','Thinking... if the server is asleep it can take 1 minute.'),'ai',expert+' • '+(c.key?c.provider:'Kaizar Brain'));
   try{
-    let ans; if(c.key){ans=await askProvider(q,expert);}else{try{const r=await fetch('https://kaizar-ai-server.onrender.com/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'তুমি Nirman AI Studio-র '+expert+' expert। সহজ বাংলায় উত্তর দাও: '+q})});const d=await r.json();ans=d.reply||demoAnswer(q,expert);}catch(e){ans=demoAnswer(q,expert);}}
-    wait.innerHTML=`<span class="meta">${esc(expert)} • ${c.key?esc(c.provider):'Demo Mode'}</span>`+esc(ans);
+    let ans,src=c.key?c.provider:'Kaizar Brain'; if(c.key){ans=await askProvider(q,expert);}else{try{const r=await fetch('https://kaizar-ai-server.onrender.com/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'তুমি Nirman AI Studio-র '+expert+' expert। সহজ বাংলায় উত্তর দাও: '+q})});const d=await r.json();if(d.reply){ans=d.reply;}else{src='Demo Mode (Kaizar সাড়া দেয়নি)';ans=demoAnswer(q,expert);}}catch(e){src='Demo Mode (Kaizar সাড়া দেয়নি)';ans=demoAnswer(q,expert);}}
+    wait.innerHTML=`<span class="meta">${esc(expert)} • ${esc(src)}</span>`+esc(ans);
   }catch(e){
     wait.innerHTML=`<span class="meta">${esc(expert)}</span>`+esc('❌ '+e.message+'\n'+t('Demo Mode-এ ফিরে যেতে Settings থেকে key মুছে দাও।','Clear the key in Settings to return to Demo Mode.'));
   }
